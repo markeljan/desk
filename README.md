@@ -1,7 +1,7 @@
 # Desk — Governed Agentic Trading Desk
 
 > **Built for the tokens& Agentic Finance Hack**  
-> An institutional, split-pane **Agentic Trading Desk** inspired by **Vercel Board** that turns raw, untrusted firm data (FIX blotters, written risk mandates, breaking market wires, and live news) into **sanitized MongoDB Atlas records**, **Cognee knowledge-graph memory**, **Coder-isolated Claude agent deliberation**, and **human-approved, SHA-256 hash-chained Financial Events**.
+> A **Governed Agentic Trading Desk** featuring **Bounded Autonomy Within Safe Limits**: drop in raw firm data (FIX blotters, written risk mandates, breaking market wires, and live You.com news), let **Coder-isolated Claude agents** reason over **Cognee knowledge-graph memory** inside a **Slack-like Team Chat** (with a 1-click **Desk Mode** workbench toggle), **autonomously execute** high-conviction trades inside PM-authorized safe limits (`≤ $100k`, `≥ 80%` conviction, `LIMIT` + `3.5%` stop), and **automatically escalate** larger blocks to human approval on a **SHA-256 hash-chained MongoDB Atlas Financial Event ledger**.
 
 ---
 
@@ -9,10 +9,10 @@
 
 Traditional trading firms run on fragmented legacy artifacts—EMS/FIX execution blotters, Markdown/PDF risk mandates, and noisy market wires—while typical AI trading prototypes either wrap a chat box around an LLM or hand unguarded scripts direct brokerage keys.
 
-**Desk** enforces real institutional separation of duties inside a single dark terminal-grade workbench:
-1. **Left Pane — Universal Drop-In Pipeline & Graph Memory:** One-click connectors (**EMS/FIX Blotter**, **Firm Ethos & Risk Policy**, **Breaking Catalyst Note**, **You.com Live Wire**) plus a polymorphic drag-and-drop / streaming bucket (`POST /api/ingest`). Every drop is scrubbed for PII & prompt injections, stored polymorphically in **MongoDB Atlas**, indexed into **Cognee's Knowledge Graph**, and synthesized into grounded **Alpha Signal** cards.
-2. **Right Pane — Human + Agent Deliberation Board:** Shared channels (`#desk-equities`, `#risk-compliance`, `#executions`), threaded discussions, task claim leases, and **Coder Verified Workspace** badges. Claude-powered **Equity Analyst** and **Risk & Compliance Officer** agents debate trades using **Cognee graph recall** (linking past FIX drawdowns directly to written risk rules).
-3. **Formal Financial Event Ledger & Human Approval Gate:** Agents **never** hold brokerage keys and **cannot** approve or execute orders. Every trade proposal moves through an append-only, SHA-256 hash-chained state machine (`PROPOSED → DELIBERATED → APPROVED → EXECUTED / REJECTED`) in **MongoDB Atlas**. Any `coder_agent` attempting `APPROVED` or `EXECUTED` is rejected with `HTTP 403 FORBIDDEN_ACTOR`. Only an explicit **Human PM Approval** triggers the pluggable `BrokerageExecutionAdapter` (`PaperDeterministicAdapter` default; `RobinhoodMcpAdapter` strictly opt-in).
+**Desk** solves the core dilemma of agentic finance — chatbots that wait on every click are too slow, while bots with raw brokerage keys are too dangerous — through a 3-stage product experience:
+1. **Landing (`/`) & Simulated Org Onboarding (`/onboarding`):** Start from **0 connectors attached**, attach **EMS/FIX Blotter**, **Firm Risk Policy**, **Breaking NVDA Catalyst Wire**, **You.com Live Wire**, or custom file uploads (`POST /api/ingest`), watch live PII redaction & prompt-injection neutralization, and see **Cognee Graph Memory** link `FIX #88412 ↔ Policy §3.2 ↔ NVDA`.
+2. **Slack-Like Team Chat (`/app`) + 1-Click Desk Mode (`/app?mode=desk`):** Clean channel & thread workspace (`#desk-equities`, `#risk-compliance`, `#executions`) where humans chat directly with **Equity Analyst** and **Risk & Compliance Officer** agents (`POST /api/agents/chat`) backed by live **Claude + Cognee** recall and **Coder Verified Workspace** badges — with a 1-click **`Chat` | `Desk Mode`** toggle into the full split-pane pipeline & graph terminal.
+3. **Bounded Autonomy Within Safe Limits & SHA-256 Ledger:** Agents **never** hold brokerage keys and receive `HTTP 403 FORBIDDEN_ACTOR` if a `coder_agent` directly attempts `APPROVED` or `EXECUTED`. Instead, the Control Plane enforces a configurable PM-pre-authorized **Safe-Limit Mandate** (`GET/POST /api/autonomy`, default `≤ $100k`, `≥ 80%` conviction, `LIMIT` only, `≤ 3.5%` stop, Risk Officer clear): trades within safe limits (`POST /api/agents/autonomous` or `"Buy 400 NVDA within safe limits"` in chat) **execute autonomously** with zero human clicks, while larger blocks (`$231,200 NVDA`) **automatically escalate** to Human PM approval — all recorded as an append-only, SHA-256 hash-chained Financial Event ledger (`PROPOSED → DELIBERATED → APPROVED → EXECUTED`) in **MongoDB Atlas**.
 
 ---
 
@@ -129,11 +129,13 @@ docker compose up -d cognee coder
 # Typecheck
 npx tsc --noEmit
 
-# Full unit test suite (52/52 passing across 3 suites)
+# Full unit test suite (63/63 passing across 5 suites)
 pnpm vitest run
 # - tests/sanitizer.test.ts    (16 tests: PII redaction, injection neutralization, FIX/CSV/JSON parsing, Cognee & You.com)
 # - tests/ledger.test.ts       (27 tests: state machine, 403 agent block, SHA-256 tamper detection, Paper & Robinhood guards)
 # - tests/mcp-boundary.test.ts ( 9 tests: 5-tool MCP allowlist, zero-secret Terraform/.mcp.json check, deliberation loop)
+# - tests/agent-chat.test.ts   ( 5 tests: interactive human <-> agent routing, thread persistence, Policy §3.3 refusal, Claude + Cognee)
+# - tests/autonomy.test.ts     ( 6 tests: <=$100k autonomous execution, >$100k human escalation, mandate toggle, Robinhood gate, chat trade intent)
 
 # Production build
 pnpm build
@@ -146,32 +148,37 @@ pnpm build
 ```text
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx                              # Split-pane institutional trading desk UI
+│   │   ├── page.tsx                              # Editorial product landing page (/)
+│   │   ├── onboarding/page.tsx                   # 0-to-connected org onboarding flow (/onboarding)
+│   │   ├── app/page.tsx                          # Slack-like Team Chat + 1-click Desk Mode (/app)
 │   │   └── api/
 │   │       ├── health/route.ts                   # Live vs. fallback telemetry for all sponsors
+│   │       ├── autonomy/route.ts                 # Read/update PM pre-authorized Safe-Limit Mandate
 │   │       ├── ingest/route.ts                   # Universal polymorphic drop bucket (JSON + multipart)
 │   │       ├── ingest/connector/route.ts         # 1-click EMS/FIX, Firm Policy, Catalyst, You.com connectors
 │   │       ├── memory/query/route.ts             # Cognee GRAPH_COMPLETION + local entity-edge graph
 │   │       ├── signals/route.ts                  # Claude + Cognee Alpha Signal synthesis
+│   │       ├── agents/autonomous/route.ts        # Bounded Autonomy trade runner (auto-fill <= cap, escalate above)
+│   │       ├── agents/chat/route.ts              # Interactive Human <-> Agent Slack thread Q&A + safe trade commands
 │   │       ├── agents/deliberate/route.ts        # Equity Analyst + Risk Officer deliberation loop
 │   │       ├── agents/mcp/[...operation]/route.ts# Authenticated scoped Coder MCP ingress
-│   │       ├── board/route.ts & board/reset/     # Vercel Board channels, threads, claims & seed reset
+│   │       ├── board/route.ts & board/reset/     # Channels, threads, claims & seed reset
 │   │       ├── tickets/ & tickets/[id]/transition# Trade Tickets & Human PM approval gate (403 on agent)
 │   │       └── events/route.ts                   # Append-only Financial Events + ?verify=true SHA-256 audit
-│   ├── components/                               # Modular dark terminal UI (TopStatusBar, DataPipelinePane,
-│   │                                             #   DeliberationBoardPane, TradeTicketCard, AuditDrawer)
+│   ├── components/                               # Modular UI: landing/, onboarding/, chat/ (SlackWorkspace,
+│   │                                             #   WorkspaceShell, ThreadPanel, InlineTicketCard) & Desk Mode workbench
 │   ├── data/seed/                                # Apex Ridge Trading FIX blotter, Risk Policy §3.1-§3.4, Catalyst
 │   └── lib/
-│       ├── contracts/                            # Frozen TypeScript interfaces & Zod schemas
+│       ├── contracts/                            # TypeScript interfaces & Zod schemas
 │       ├── pipeline/                             # Sanitizer, FIX/CSV/JSON/MD parsers, ingest & signal services
 │       ├── connectors/                           # Seed enterprise connectors & You.com live search wire
 │       ├── cognee/                               # Cognee REST client (/add, /cognify, /search) + local graph
 │       ├── db/                                   # MongoDB Atlas singleton + transparent memory fallback
 │       ├── board/                                # Channels, threads & atomic task claim leases
-│       ├── ledger/                               # Financial Event state machine & SHA-256 chain verifier
+│       ├── ledger/                               # Financial Event state machine, SHA-256 verifier & Bounded Autonomy engine
 │       ├── brokerage/                            # PaperDeterministicAdapter & opt-in RobinhoodMcpAdapter
-│       └── agents/                               # Claude multi-agent orchestrator & Coder workspace verification
+│       └── agents/                               # Claude multi-agent orchestrator, chat, autonomous runner & Coder verification
 ├── mcp/desk-mcp/                                 # Runnable 5-tool stdio MCP server for Coder workspaces
 ├── infra/coder/                                  # Coder Terraform template (main.tf), .mcp.json & setup README
-└── tests/                                        # Vitest unit suites (52 tests)
+└── tests/                                        # Vitest unit suites (63 tests across 5 suites)
 ```
