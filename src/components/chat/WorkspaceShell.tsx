@@ -287,8 +287,8 @@ export function WorkspaceShell() {
 
   return (
     <div className="flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[#0b0e14] text-slate-200 antialiased selection:bg-cyan-400/25 selection:text-white">
-      <header className="relative z-40 grid h-[52px] shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b border-white/[0.06] bg-[#0b0e14] px-3 sm:px-4">
-        <div className="flex min-w-0 items-center gap-4">
+      <header className="relative z-40 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] bg-[#0b0e14] px-3 sm:px-4">
+        <div className="flex min-w-0 shrink-0 items-center gap-3">
           <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50">
             <span className="relative inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#151b26] ring-1 ring-white/[0.08]">
               <svg viewBox="0 0 32 32" className="h-4 w-4" aria-hidden>
