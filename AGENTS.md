@@ -16,6 +16,9 @@ Deliver a live-demoable institutional split-pane Agentic Trading Desk (`Next.js 
 - Lane 3 test: `pnpm vitest run tests/mcp-boundary.test.ts`
 - Production build (Coordinator / Wave 2 ONLY — do NOT run concurrently from Wave 1 lanes): `pnpm build`
 
+## Git checkpoints
+- At each completed milestone, commit your task's changes on its working branch and push that branch to GitHub so progress is visible during development. Verify the pushed commit on the remote.
+
 ## Frozen Phase 0 Files (DO NOT MODIFY IN WAVE 1)
 - `package.json`, `pnpm-lock.yaml`, `tsconfig.json`, `next.config.ts`, `tailwind.config.ts`, `postcss.config.mjs`, `vitest.config.ts`
 - `.env.example`, `docker-compose.yml`, `AGENTS.md`
