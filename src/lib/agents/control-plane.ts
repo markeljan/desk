@@ -28,11 +28,24 @@ export class DeliberationError extends Error {
 export function controlPlaneOrigin(requestUrl: string): string {
   const configured = new URL(getEnv().appUrl);
   const request = new URL(requestUrl);
-  const loopback = ["localhost", "127.0.0.1", "[::1]"];
+  const loopback = ["localhost", "127.0.0.1", "[::1]", "[::]", "0.0.0.0"];
   // Never use an arbitrary Host header as a server-side fetch destination;
-  // allow any loopback port so local demos on 3001/3000 work without rebuilding.
+  // allow any loopback port (including wildcard bind addresses) so local demos on 3001/3000 work cleanly.
   if (request.protocol === configured.protocol &&
-    loopback.includes(request.hostname) && loopback.includes(configured.hostname)) return request.origin;
+    loopback.includes(request.hostname) && loopback.includes(configured.hostname)) {
+    if (request.hostname === "[::]" || request.hostname === "0.0.0.0") {
+      return `${request.protocol}//127.0.0.1${request.port ? `:${request.port}` : ""}`;
+    }
+    return request.origin;
+  }
+  if (
+    request.protocol === "https:" &&
+    configured.protocol === "https:" &&
+    request.hostname.endsWith(".vercel.app") &&
+    configured.hostname.endsWith(".vercel.app")
+  ) {
+    return request.origin;
+  }
   return configured.origin;
 }
 
