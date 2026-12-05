@@ -1,0 +1,35 @@
+services:
+  cognee:
+    image: cognee/cognee:main
+    container_name: desk-cognee
+    ports:
+      - "8000:8000"
+    environment:
+      LLM_PROVIDER: ${COGNEE_LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${COGNEE_LLM_MODEL:-anthropic/claude-sonnet-4-20250514}
+      LLM_API_KEY: ${ANTHROPIC_API_KEY:-}
+      EMBEDDING_PROVIDER: ${COGNEE_EMBEDDING_PROVIDER:-fastembed}
+      EMBEDDING_MODEL: ${COGNEE_EMBEDDING_MODEL:-sentence-transformers/all-MiniLM-L6-v2}
+      ENABLE_BACKEND_ACCESS_CONTROL: "false"
+      TELEMETRY_DISABLED: "1"
+    volumes:
+      - cognee_data:/app/cognee/.cognee_system
+    restart: unless-stopped
+
+  coder:
+    image: ghcr.io/coder/coder:latest
+    container_name: desk-coder
+    ports:
+      - "7080:7080"
+    environment:
+      CODER_HTTP_ADDRESS: "0.0.0.0:7080"
+      CODER_ACCESS_URL: "http://localhost:7080"
+      CODER_PG_CONNECTION_URL: ""
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - coder_data:/home/coder/.config/coderv2
+    restart: unless-stopped
+
+volumes:
+  cognee_data:
+  coder_data:

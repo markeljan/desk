@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Orchestration Specs & Temporary Logs
+.orca-specs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# TypeScript & Test Output
+*.tsbuildinfo
+coverage/
+
+# OS
+.DS_Store

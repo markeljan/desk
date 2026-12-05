@@ -1,0 +1,9 @@
+fix_exec_id,trade_date,trader_id,account_id,ticker,side,qty,avg_price,notional_usd,realized_pnl_usd,drawdown_pct,venue,notes
+FIX #88104,2026-09-18,desk_pm_01,ACCT-9941-APEX,MSFT,BUY,1200,432.50,519000.00,18420.00,-0.4,NASDAQ,Cloud Azure enterprise backlog expansion; clean VWAP execution
+FIX #88219,2026-09-29,desk_pm_01,ACCT-9941-APEX,AMD,BUY,2400,164.20,394080.00,14160.00,-1.1,NYSE_ARCA,MI325X hyperscaler adoption check; held inside 4% NAV band
+FIX #88305,2026-10-06,desk_pm_02,ACCT-9941-APEX,AVGO,BUY,1500,178.40,267600.00,22350.00,-0.8,IEX,Custom ASIC networking order cycle; low slippage
+FIX #88412,2026-10-14,desk_pm_01,ACCT-9941-APEX,NVDA,BUY,34000,135.29,4600000.00,-294400.00,-6.4,NASDAQ,Oversized 9.2% NAV entry ahead of BIS export-control headline; suffered -6.4% intraday drawdown and forced stop-out. Triggered Policy §3.2 post-drawdown 5% cap review.
+FIX #88490,2026-10-28,desk_pm_02,ACCT-9941-APEX,SMCI,SELL,3500,48.90,171150.00,19250.00,-1.5,BATS,Governance risk reduction hedge paired against semiconductor long book
+FIX #88541,2026-11-12,desk_pm_01,ACCT-9941-APEX,NVDA,BUY,1500,141.80,212700.00,11850.00,-1.2,NASDAQ,Disciplined post-review sizing under 5% NAV cap with 3.5% hard stop-loss per Policy §3.2
+FIX #88603,2026-11-24,desk_pm_02,ACCT-9941-APEX,MSFT,SELL,600,449.10,269460.00,9960.00,-0.3,NASDAQ,Trimmed into strength to maintain sector gross exposure limit under Policy §3.1
+FIX #88677,2026-12-01,desk_pm_01,ACCT-9941-APEX,AMD,BUY,1800,158.75,285750.00,8640.00,-0.9,NYSE_ARCA,Data-center GPU inference channel checks positive; stop-loss attached at 153.20
