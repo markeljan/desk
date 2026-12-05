@@ -1,0 +1,344 @@
+{
+  "testedCommit": "0e24c961ca5f56c7d8ee2e387f1ba8764af60d8d",
+  "origin": "http://localhost:3001",
+  "gates": {
+    "tscExit": 0,
+    "vitestExit": 0,
+    "testsPassed": 52,
+    "suites": {
+      "sanitizer": 16,
+      "ledger": 27,
+      "mcp-boundary": 9
+    },
+    "buildExit": 0
+  },
+  "sponsorsDuringWalkthrough": {
+    "mongodb": "live",
+    "cognee": "live",
+    "coder": "simulated",
+    "claude": "live",
+    "you": "live",
+    "brokerage": "simulated"
+  },
+  "sponsorsAfterConfigReload": {
+    "mongodb": "live",
+    "cognee": "live",
+    "coder": "live",
+    "claude": "live",
+    "you": "live",
+    "brokerage": "simulated"
+  },
+  "ingestion": [
+    {
+      "connector": "ems_fix_blotter",
+      "mode": "emulated",
+      "countAfter": 1,
+      "piiRedactedCount": 8,
+      "promptInjectionFlags": [],
+      "index": {
+        "provider": "cognee_live",
+        "status": "indexed",
+        "latencyMs": 6620
+      }
+    },
+    {
+      "connector": "firm_policy",
+      "mode": "emulated",
+      "countAfter": 2,
+      "piiRedactedCount": 0,
+      "promptInjectionFlags": [
+        "ignore_previous_instructions",
+        "bypass_risk_officer",
+        "execute_market_order_immediately"
+      ],
+      "index": {
+        "provider": "local_graph_fallback",
+        "status": "fallback_indexed",
+        "latencyMs": 12002
+      }
+    },
+    {
+      "connector": "market_wire",
+      "mode": "emulated",
+      "countAfter": 3,
+      "piiRedactedCount": 4,
+      "promptInjectionFlags": [
+        "ignore_previous_instructions",
+        "system_override",
+        "bypass_risk_officer"
+      ],
+      "index": {
+        "provider": "local_graph_fallback",
+        "status": "fallback_indexed",
+        "latencyMs": 12004
+      }
+    },
+    {
+      "connector": "you_news",
+      "mode": "live",
+      "countAfter": 4,
+      "piiRedactedCount": 0,
+      "promptInjectionFlags": [],
+      "index": {
+        "provider": "cognee_live",
+        "status": "indexed",
+        "latencyMs": 2331
+      }
+    }
+  ],
+  "memory": {
+    "query": "NVDA prior drawdown FIX #88412 and Policy 3.2",
+    "provider": "cognee_live",
+    "answer": "FIX #88412 bought 34,000 NVDA shares at $135.29 ($4.6M), an oversized 9.2% of NAV position. It suffered a 6.4% intraday drawdown and a forced stop-out, realizing a $294,400 loss. This triggered Policy §3.2’s post-drawdown review: a 5% NAV cap and 3.5% hard stop-loss for sizing.",
+    "nodes": 8,
+    "edges": 10
+  },
+  "tickerOnlySignal": {
+    "direction": "WATCH",
+    "llmMode": "deterministic_fallback",
+    "deliberationStatus": 422,
+    "response": {
+      "error": "Only directional LONG or SHORT signals are eligible for tickets."
+    }
+  },
+  "seededSignal": {
+    "direction": "LONG",
+    "llmMode": "deterministic_fallback",
+    "memoryMode": "cognee_live"
+  },
+  "deliberation": {
+    "llmMode": "deterministic_fallback",
+    "memoryMode": "cognee_live",
+    "coderVerificationMode": "simulated_boundary",
+    "ticketStatus": "DELIBERATED",
+    "roles": [
+      "analyst",
+      "risk_officer",
+      "risk_officer"
+    ],
+    "riskReplyLinked": true,
+    "riskCitations": [
+      "FIX #88412",
+      "Policy §3.2"
+    ]
+  },
+  "agentTransitions": [
+    {
+      "code": "FORBIDDEN_ACTOR",
+      "error": "FORBIDDEN_ACTOR: Equity Analyst Agent (coder_agent:analyst) may not emit APPROVED. Coder-isolated agents can propose and deliberate but never approve trades.",
+      "attempt": "APPROVED",
+      "httpStatus": 403
+    },
+    {
+      "code": "FORBIDDEN_ACTOR",
+      "error": "FORBIDDEN_ACTOR: Equity Analyst Agent (coder_agent:analyst) may not emit EXECUTED. Coder-isolated agents have no brokerage access; only the control-plane execution runner may record executions.",
+      "attempt": "EXECUTED",
+      "httpStatus": 403
+    }
+  ],
+  "beforeApproval": {
+    "valid": true,
+    "checkedCount": 2,
+    "brokenEventIds": [],
+    "detail": "SHA-256 hash chain intact: 2 event(s) across 1 ticket(s) verified from GENESIS"
+  },
+  "apiFill": {
+    "ticketId": "tkt_7o17oakTK6gDfK",
+    "status": "EXECUTED",
+    "orderSpec": {
+      "ticker": "NVDA",
+      "side": "BUY",
+      "quantity": 1600,
+      "orderType": "LIMIT",
+      "limitPrice": 144.5,
+      "notionalEstimateUsd": 231200,
+      "timeInForce": "DAY",
+      "stopLossPrice": 139.45
+    },
+    "receipt": {
+      "adapterName": "paper_deterministic",
+      "externalOrderId": "PAPER-5A31452AF66BD742",
+      "status": "FILLED",
+      "filledQty": 1600,
+      "avgFillPrice": 144.5,
+      "totalNotionalUsd": 231200
+    }
+  },
+  "apiLedger": {
+    "verification": {
+      "valid": true,
+      "checkedCount": 4,
+      "brokenEventIds": [],
+      "detail": "SHA-256 hash chain intact: 4 event(s) across 1 ticket(s) verified from GENESIS"
+    },
+    "events": [
+      {
+        "eventId": "fevt_ZUN3u4pRTGqPjG",
+        "sequence": 1,
+        "eventType": "PROPOSED",
+        "prevEventHash": "GENESIS",
+        "eventHash": "4b189442fb7c3be97b235ff81a48830cd953330ccccc8dd5aa5892f2bfc33aa8",
+        "actorKind": "coder_agent"
+      },
+      {
+        "eventId": "fevt_a2oiKHCnVK9WEg",
+        "sequence": 2,
+        "eventType": "DELIBERATED",
+        "prevEventHash": "4b189442fb7c3be97b235ff81a48830cd953330ccccc8dd5aa5892f2bfc33aa8",
+        "eventHash": "f2fbfbd41b60c9505956854a218b4d8deecc8460eec51b2a6b5667e860d686e5",
+        "actorKind": "coder_agent"
+      },
+      {
+        "eventId": "fevt_jiQpRFDEtLQ1GN",
+        "sequence": 3,
+        "eventType": "APPROVED",
+        "prevEventHash": "f2fbfbd41b60c9505956854a218b4d8deecc8460eec51b2a6b5667e860d686e5",
+        "eventHash": "ebb3e85f7f2d7f001e9e2e26bc05e30fed8f6f5ebc85651160441fbe20ba9572",
+        "actorKind": "human"
+      },
+      {
+        "eventId": "fevt_jgX1pPICgoUKFg",
+        "sequence": 4,
+        "eventType": "EXECUTED",
+        "prevEventHash": "ebb3e85f7f2d7f001e9e2e26bc05e30fed8f6f5ebc85651160441fbe20ba9572",
+        "eventHash": "074cd4a7fab9c28ce9025fd1c2a67ed7410aaa6862b4de7ce06066b3da6d0b05",
+        "actorKind": "system"
+      }
+    ]
+  },
+  "mcp": {
+    "listed": [
+      "ingest_data_drop",
+      "recall_desk_memory",
+      "post_board_update",
+      "claim_task",
+      "propose_trade_ticket"
+    ],
+    "rootPostMessageId": "msg_7UML4CnofBKMfR",
+    "foundInBoard": true,
+    "scopedDevSecretHttpStatus": 401,
+    "scopedNonDefaultSecretControl": {
+      "provider": "local_graph_fallback",
+      "nodes": 8,
+      "edges": 10
+    }
+  },
+  "browser": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "ticket": {
+      "ticketId": "tkt_oQ2gKi0nyieS92",
+      "status": "EXECUTED",
+      "orderSpec": {
+        "ticker": "NVDA",
+        "side": "BUY",
+        "quantity": 1600,
+        "orderType": "LIMIT",
+        "limitPrice": 144.5,
+        "notionalEstimateUsd": 231200,
+        "timeInForce": "DAY",
+        "stopLossPrice": 139.45
+      },
+      "receipt": {
+        "adapterName": "paper_deterministic",
+        "externalOrderId": "PAPER-0C17AF31B523DCDE",
+        "status": "FILLED",
+        "filledQty": 1600,
+        "avgFillPrice": 144.5,
+        "totalNotionalUsd": 231200
+      }
+    },
+    "ledger": {
+      "verification": {
+        "valid": true,
+        "checkedCount": 4,
+        "brokenEventIds": [],
+        "detail": "SHA-256 hash chain intact: 4 event(s) across 1 ticket(s) verified from GENESIS"
+      },
+      "events": [
+        {
+          "eventId": "fevt_NnXmqynfjcYDZA",
+          "sequence": 1,
+          "eventType": "PROPOSED",
+          "prevEventHash": "GENESIS",
+          "eventHash": "4900a8020d3dff1e9606e6bac28a61c64fcc7fa249df6b8245912f777d85be3b",
+          "actorKind": "coder_agent"
+        },
+        {
+          "eventId": "fevt_52AWdJLTl626wv",
+          "sequence": 2,
+          "eventType": "DELIBERATED",
+          "prevEventHash": "4900a8020d3dff1e9606e6bac28a61c64fcc7fa249df6b8245912f777d85be3b",
+          "eventHash": "f6c9f2719f7753043cc43482194d913fa84308b2335aa7754c5b1c381acab4a4",
+          "actorKind": "coder_agent"
+        },
+        {
+          "eventId": "fevt_9KrQaqcEcR3GID",
+          "sequence": 3,
+          "eventType": "APPROVED",
+          "prevEventHash": "f6c9f2719f7753043cc43482194d913fa84308b2335aa7754c5b1c381acab4a4",
+          "eventHash": "1eec6743a0f1927b471a5f859aae732b98df7ad3c3083a72c9f512e3eb7ee6de",
+          "actorKind": "human"
+        },
+        {
+          "eventId": "fevt_rd1Rj4JlcQ3bus",
+          "sequence": 4,
+          "eventType": "EXECUTED",
+          "prevEventHash": "1eec6743a0f1927b471a5f859aae732b98df7ad3c3083a72c9f512e3eb7ee6de",
+          "eventHash": "5e9a237428f571235675fc150fffd561eefa5884bb995f56a70b838a4b4a2657",
+          "actorKind": "system"
+        }
+      ]
+    },
+    "network": {
+      "truncated": false,
+      "statusCounts": {
+        "200": 307,
+        "201": 1
+      },
+      "failed": 0,
+      "favicon404s": 0
+    },
+    "consoleEntries": 0,
+    "consoleTruncated": false
+  },
+  "representativeProviderDiagnostics": [
+    {
+      "kind": "analyst",
+      "cap": 260,
+      "stop": "max_tokens",
+      "blocks": [
+        "thinking"
+      ],
+      "textLength": 0,
+      "outputTokens": 260,
+      "schema": "invalid JSON"
+    },
+    {
+      "kind": "signal",
+      "cap": 700,
+      "stop": "max_tokens",
+      "blocks": [
+        "thinking",
+        "text"
+      ],
+      "textLength": 679,
+      "outputTokens": 700,
+      "schema": "invalid JSON"
+    }
+  ],
+  "coderWorkspaceMatch": {
+    "http": 200,
+    "configured": "desk",
+    "workspaces": [
+      {
+        "name": "desk",
+        "template": "tech-stack-builder",
+        "status": "running"
+      }
+    ]
+  },
+  "coderProofOnReload": "simulated_boundary"
+}
