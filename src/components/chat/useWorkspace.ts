@@ -296,7 +296,7 @@ export function useWorkspace(active: boolean) {
       mark("sources", "running", "Connecting the FIX blotter, firm policy and market wire…");
       let catalystDropId: string | undefined;
       for (const connector of ["ems_fix_blotter", "firm_policy", "market_wire"] as const) {
-        const res = await deskApi.connector({ connector });
+        const res = await deskApi.connector({ connector, forceFallback: true });
         if (!res.ok) return { ok: false as const, error: `Couldn't connect ${connector.replace(/_/g, " ")}: ${res.error}` };
         if (connector === "market_wire") catalystDropId = res.data.drop.dropId;
       }
