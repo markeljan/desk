@@ -29,8 +29,9 @@ export function controlPlaneOrigin(requestUrl: string): string {
   const configured = new URL(getEnv().appUrl);
   const request = new URL(requestUrl);
   const loopback = ["localhost", "127.0.0.1", "[::1]"];
-  // Never use an arbitrary Host header as a server-side fetch destination.
-  if (request.protocol === configured.protocol && request.port === configured.port &&
+  // Never use an arbitrary Host header as a server-side fetch destination;
+  // allow any loopback port so local demos on 3001/3000 work without rebuilding.
+  if (request.protocol === configured.protocol &&
     loopback.includes(request.hostname) && loopback.includes(configured.hostname)) return request.origin;
   return configured.origin;
 }

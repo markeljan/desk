@@ -64,10 +64,16 @@ export async function verifyCoderActors(forceFallback = false, mcpWorkspace?: st
         const workspace = workspaces?.find((item) =>
           item.name === env.coderWorkspaceName &&
           typeof item.id === "string" && item.id.length > 0 &&
-          (!item.template_name || item.template_name === TEMPLATE) &&
           (!item.latest_build?.status || item.latest_build.status === "running"),
         );
-        if (workspace) proof = { ...proof, workspaceId: workspace.id, verifiedVia: "coder_api" };
+        if (workspace) {
+          proof = {
+            ...proof,
+            workspaceId: workspace.id,
+            templateName: workspace.template_name || TEMPLATE,
+            verifiedVia: "coder_api",
+          };
+        }
       }
     } catch {
       // An unreachable Coder instance is not workspace verification.

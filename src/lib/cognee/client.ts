@@ -16,7 +16,12 @@ function authHeaders(env: DeskEnv): Headers {
   return headers;
 }
 
-async function cogneeRequest(env: DeskEnv, path: string, body?: FormData | object): Promise<Response> {
+async function cogneeRequest(
+  env: DeskEnv,
+  path: string,
+  body?: FormData | object,
+  timeoutOverrideMs?: number,
+): Promise<Response> {
   const headers = authHeaders(env);
   let payload: FormData | string | undefined;
   if (body instanceof FormData) payload = body;
@@ -29,7 +34,7 @@ async function cogneeRequest(env: DeskEnv, path: string, body?: FormData | objec
     headers,
     body: payload,
     redirect: "follow",
-    signal: AbortSignal.timeout(env.adapterTimeoutMs),
+    signal: AbortSignal.timeout(timeoutOverrideMs ?? env.adapterTimeoutMs),
     cache: "no-store",
   });
   if (!response.ok || response.headers.get("Content-Type")?.includes("text/html")) {
@@ -73,7 +78,9 @@ export async function addAndCognify(
       form.append("data", new Blob([sanitizedText], { type: "text/plain" }), `${dropId}.txt`);
       form.append("datasetName", datasetName);
       await checkIndexResult(await cogneeRequest(env, "/api/v1/add", form));
-      await checkIndexResult(await cogneeRequest(env, "/api/v1/cognify", { datasets: [datasetName] }));
+      await checkIndexResult(
+        await cogneeRequest(env, "/api/v1/cognify", { datasets: [datasetName] }, Math.max(env.adapterTimeoutMs, 25_000)),
+      );
     } catch {
       // Local recall reads persisted drops directly, so a separate indexing write is unnecessary.
       if (env.demoFallbackEnabled) provider = "local_graph_fallback";

@@ -693,14 +693,21 @@ export const deskApi = {
 
   /** POST /api/tickets/[ticketId]/transition — Human PM approval gate */
   transition(ticketId: string, payload: TransitionBody): Promise<ApiResult<TicketActionResponse>> {
+    const init = jsonInit("POST", {
+      eventType: payload.eventType,
+      actor: DEFAULT_HUMAN_PM,
+      rationale: payload.rationale,
+      autoExecuteOnApprove: true,
+    });
     return request(
       `/api/tickets/${encodeURIComponent(ticketId)}/transition`,
-      jsonInit("POST", {
-        eventType: payload.eventType,
-        actor: DEFAULT_HUMAN_PM,
-        rationale: payload.rationale,
-        autoExecuteOnApprove: true,
-      }),
+      {
+        ...init,
+        headers: {
+          ...(init.headers as Record<string, string>),
+          ...(payload.eventType === "APPROVED" ? { "X-Desk-PM-Confirmation": "human-pm-approved" } : {}),
+        },
+      },
       (raw) => {
         const body = isObject(raw) ? raw : {};
         return {

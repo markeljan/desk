@@ -675,7 +675,9 @@ export function CoderVerifiedBadge({
       >
         <ShieldCheck aria-hidden className="h-3 w-3 shrink-0" strokeWidth={2.2} />
         {compact ? null : <span className="uppercase tracking-[0.06em]">Coder Verified Workspace</span>}
-        <span className="desk-num font-medium text-cyan-200/90">{proof.workspaceId}</span>
+        <span className="desk-num font-medium text-cyan-200/90">
+          {proof.workspaceId.length > 20 ? `${proof.workspaceId.slice(0, 8)}…` : proof.workspaceId}
+        </span>
         {simulated ? <span className="font-medium normal-case text-amber-300/90">· simulated</span> : null}
         <span className="ml-0.5 inline-flex h-3.5 items-center gap-0.5 rounded-[3px] bg-cyan-500/15 px-1 text-[9px] uppercase tracking-[0.05em] text-cyan-200">
           <Lock aria-hidden className="h-2.5 w-2.5" strokeWidth={2.4} />

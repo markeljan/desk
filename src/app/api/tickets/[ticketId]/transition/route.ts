@@ -1,5 +1,6 @@
 import { TransitionTicketRequestSchema, type TicketActionResponse } from "@/lib/contracts";
-import { LedgerValidationError } from "@/lib/ledger/errors";
+import { getEnv } from "@/lib/env";
+import { ForbiddenActorError, LedgerValidationError } from "@/lib/ledger/errors";
 import { errorResponse, json, readJsonBody } from "@/lib/ledger/http";
 import { transitionTradeTicket } from "@/lib/ledger/service";
 
@@ -22,6 +23,35 @@ export async function POST(request: Request, context: { params: Promise<{ ticket
     if (!parsed.success) {
       throw new LedgerValidationError("Invalid transition request", parsed.error.issues);
     }
+
+    // Defense-in-depth: requests carrying Coder workspace / MCP headers can never spoof human approval or execution.
+    const fromWorkspaceBoundary =
+      Boolean(request.headers.get("X-Desk-MCP-Secret")) ||
+      Boolean(request.headers.get("Coder-Workspace"));
+    if (
+      fromWorkspaceBoundary &&
+      (parsed.data.eventType === "APPROVED" || parsed.data.eventType === "EXECUTED")
+    ) {
+      throw new ForbiddenActorError(
+        `Policy §3.3 violation: Coder workspace boundary headers cannot emit ${parsed.data.eventType} events`,
+        parsed.data.actor,
+        parsed.data.eventType,
+      );
+    }
+
+    // When real brokerage execution is enabled, require explicit operator confirmation header.
+    if (
+      parsed.data.eventType === "APPROVED" &&
+      getEnv().brokerageAdapter === "robinhood_mcp" &&
+      request.headers.get("X-Desk-PM-Confirmation") !== "human-pm-approved"
+    ) {
+      throw new ForbiddenActorError(
+        "Policy §3.3 violation: live robinhood_mcp approval requires X-Desk-PM-Confirmation header",
+        parsed.data.actor,
+        parsed.data.eventType,
+      );
+    }
+
     const body: TicketActionResponse = await transitionTradeTicket(ticketId, parsed.data);
     return json(body);
   } catch (error) {
