@@ -1,6 +1,9 @@
+import { isGuestAccess } from "./auth/access";
 import type { BrokerageAdapterName } from "./contracts";
 
 export interface DeskEnv {
+  /** true when the current request runs in safe fallback mode (not an allowlisted operator). */
+  guestMode: boolean;
   appUrl: string;
   demoFallbackEnabled: boolean;
   adapterTimeoutMs: number;
@@ -51,7 +54,7 @@ function isPlaceholder(value: string): boolean {
   );
 }
 
-export function getEnv(): DeskEnv {
+function getRawEnv(): DeskEnv {
   const anthropicApiKey = (process.env.ANTHROPIC_API_KEY ?? "").trim();
   const mongodbUri = (process.env.MONGODB_URI ?? "").trim();
   const cogneeApiUrl = cleanUrl(process.env.COGNEE_API_URL, "http://localhost:8000");
@@ -70,6 +73,7 @@ export function getEnv(): DeskEnv {
   const parsedTimeout = Number.parseInt(process.env.ADAPTER_TIMEOUT_MS ?? "12000", 10);
 
   return {
+    guestMode: false,
     appUrl: cleanUrl(process.env.NEXT_PUBLIC_APP_URL, "http://localhost:3000"),
     demoFallbackEnabled: (process.env.DEMO_FALLBACK_ENABLED ?? "true").toLowerCase() !== "false",
     adapterTimeoutMs: Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 12000,
@@ -106,4 +110,37 @@ export function getEnv(): DeskEnv {
     robinhoodMcpAuthToken,
     hasRobinhoodMcp: Boolean(robinhoodMcpUrl) && !isPlaceholder(robinhoodMcpAuthToken),
   };
+}
+
+/**
+ * Guests (anyone who is not a signed-in, allowlisted operator) get an env with every
+ * external credential blanked, so each adapter takes its deterministic local path and
+ * no live sponsor service is ever reached on their behalf.
+ */
+function toGuestEnv(env: DeskEnv): DeskEnv {
+  return {
+    ...env,
+    guestMode: true,
+    demoFallbackEnabled: true,
+    anthropicApiKey: "",
+    hasAnthropic: false,
+    mongodbUri: "",
+    hasMongoDb: false,
+    cogneeApiKey: "",
+    cogneeTenantId: "",
+    hasCognee: false,
+    coderSessionToken: "",
+    hasCoder: false,
+    youApiKey: "",
+    hasYou: false,
+    brokerageAdapter: "paper_deterministic",
+    robinhoodMcpUrl: "",
+    robinhoodMcpAuthToken: "",
+    hasRobinhoodMcp: false,
+  };
+}
+
+export function getEnv(): DeskEnv {
+  const env = getRawEnv();
+  return isGuestAccess() ? toGuestEnv(env) : env;
 }

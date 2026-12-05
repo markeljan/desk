@@ -22,6 +22,7 @@ async function cogneeRequest(
   body?: FormData | object,
   timeoutOverrideMs?: number,
 ): Promise<Response> {
+  if (env.guestMode) throw new Error("Cognee is disabled in safe fallback mode.");
   const headers = authHeaders(env);
   let payload: FormData | string | undefined;
   if (body instanceof FormData) payload = body;
@@ -69,7 +70,7 @@ export async function addAndCognify(
   const started = Date.now();
   let provider: MemorySyncMeta["provider"] = "cognee_live";
   let status: MemorySyncMeta["status"] = "indexed";
-  if (opts.forceFallback) {
+  if (opts.forceFallback || env.guestMode) {
     provider = "local_graph_fallback";
     status = "fallback_indexed";
   } else {
@@ -108,7 +109,7 @@ export async function queryMemory(request: MemoryQueryRequest): Promise<MemoryQu
   const datasetName = request.datasetName ?? env.cogneeDatasetName;
   const started = Date.now();
   const local = await queryLocalGraph(query, topK, datasetName);
-  if (!request.forceFallback) {
+  if (!request.forceFallback && !env.guestMode) {
     try {
       const response = await cogneeRequest(env, "/api/v1/search", {
         searchType: "GRAPH_COMPLETION",

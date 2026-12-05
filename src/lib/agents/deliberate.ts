@@ -11,6 +11,7 @@ import {
   type PolicyCheck,
   type SanitizedDropDocument,
 } from "@/lib/contracts";
+import { queryMemory } from "@/lib/cognee/client";
 import { getCollections } from "@/lib/db/mongo";
 import { getEnv } from "@/lib/env";
 import { z } from "zod";
@@ -115,7 +116,9 @@ export async function deliberate(
 
   const [actors, memory, drops] = await Promise.all([
     verifyCoderActors(forceFallback, mcpWorkspace),
-    remoteMemory(origin, { query, topK: 6, datasetName: env.cogneeDatasetName, forceFallback }),
+    origin
+      ? remoteMemory(origin, { query, topK: 6, datasetName: env.cogneeDatasetName, forceFallback })
+      : queryMemory({ query, topK: 6, datasetName: env.cogneeDatasetName, forceFallback }).catch(() => undefined),
     localEvidence(collections, ticker, existingSignal),
   ]);
   const record = catalystRecord(drops.catalyst, ticker);

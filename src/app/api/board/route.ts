@@ -14,12 +14,13 @@ import {
 } from "@/lib/board/service";
 import { getStorageMode } from "@/lib/db/mongo";
 import { errorResponse, json, readJsonBody } from "@/lib/ledger/http";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/board[?channel=desk-equities] -> BoardGetResponse */
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const channel = new URL(request.url).searchParams.get("channel");
     let channelSlug: BoardGetResponse["channels"][number]["slug"] | undefined;
@@ -40,7 +41,7 @@ export async function GET(request: Request) {
 }
 
 /** POST /api/board  { action: "post" | "claim" | "complete", ... } -> BoardPostResponse */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const raw = (await readJsonBody(request)) as BoardPostRequest | null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
@@ -78,3 +79,6 @@ export async function POST(request: Request) {
     return errorResponse(error);
   }
 }
+
+export const GET = withDeskAccess(handleGET);
+export const POST = withDeskAccess(handlePOST);

@@ -3,10 +3,11 @@ import { getCollections } from "@/lib/db/mongo";
 import { readJson, routeError } from "@/lib/pipeline/http";
 import { ingestDrop } from "@/lib/pipeline/ingest-service";
 import { DropParseError } from "@/lib/pipeline/parsers";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 
-export async function GET() {
+async function handleGET() {
   try {
     const { data_drops, mode: storageMode } = await getCollections();
     const drops = await data_drops.find({}, { sort: { createdAt: -1, dropId: 1 } });
@@ -58,7 +59,7 @@ async function readUpload(request: Request): Promise<IngestRequest> {
   });
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const contentType = request.headers.get("Content-Type")?.toLowerCase() ?? "";
     const ingest = contentType.startsWith("multipart/form-data")
@@ -69,3 +70,6 @@ export async function POST(request: Request) {
     return routeError(error, "The data drop could not be ingested.");
   }
 }
+
+export const GET = withDeskAccess(handleGET);
+export const POST = withDeskAccess(handlePOST);

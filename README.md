@@ -96,6 +96,12 @@ cp .env.example .env
 # Note: DEMO_FALLBACK_ENABLED=true lets every adapter degrade gracefully if unconfigured.
 ```
 
+### 1b. GitHub Login → Live Demo vs Safe Fallback
+- Sign in from the **⚙ settings menu** (top-right of `/app`). Only logins in `DESK_LIVE_GITHUB_LOGINS` (default `markeljan,siddarth17`) run the **live** stack (MongoDB Atlas, Cognee, Claude, Coder, You.com).
+- Everyone else — including signed-out visitors — runs in **safe fallback / local mode**: an isolated in-memory store, local graph memory, deterministic agents and paper fills. Their `getEnv()` has every credential blanked, so no live service is reached on their behalf and they can never touch the live ledger or mandate (`src/lib/auth/access.ts`).
+- Enforced automatically on Vercel. Needs a GitHub OAuth app (callback `https://<host>/api/auth/github/callback`) plus `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `AUTH_SECRET`.
+- All demo scenarios, the safe-fallback toggle and **Reset demo** live in the same ⚙ menu.
+
 ### 2. Run Locally
 ```bash
 pnpm build

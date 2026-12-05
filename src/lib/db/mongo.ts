@@ -23,6 +23,7 @@ import {
   type StorageMode,
   type TradeTicketDocument,
 } from "@/lib/contracts";
+import { isGuestAccess } from "@/lib/auth/access";
 import { getEnv } from "@/lib/env";
 import { MemoryDeskCollection } from "./memory";
 import { errorMessage, withTimeout } from "./util";
@@ -78,7 +79,17 @@ interface DeskDbState {
   connectedAt?: string;
 }
 
-const globalForDesk = globalThis as unknown as { __deskDbState?: DeskDbState };
+const globalForDesk = globalThis as unknown as {
+  __deskDbState?: DeskDbState;
+  __deskGuestCollections?: DeskCollections;
+};
+
+const GUEST_FALLBACK_REASON = "Safe fallback mode — sign in with GitHub as an allowlisted operator to use MongoDB Atlas";
+
+/** Isolated in-memory store for guests; never shares state with the live Atlas desk. */
+function guestCollections(): DeskCollections {
+  return (globalForDesk.__deskGuestCollections ??= createMemoryCollections());
+}
 
 function state(): DeskDbState {
   if (!globalForDesk.__deskDbState) {
@@ -331,6 +342,7 @@ async function initialize(): Promise<DeskCollections> {
 }
 
 export async function getCollections(): Promise<DeskCollections> {
+  if (isGuestAccess()) return guestCollections();
   const s = state();
   if (s.collections) return s.collections;
   if (!s.initPromise) {
@@ -343,6 +355,15 @@ export async function getCollections(): Promise<DeskCollections> {
 
 /** Richer status used by /api/health. Never takes longer than `timeoutMs`. */
 export async function getDbStatus(timeoutMs = 2500): Promise<DbStatus> {
+  if (isGuestAccess()) {
+    return {
+      mode: "memory_fallback",
+      healthy: true,
+      detail: `${GUEST_FALLBACK_REASON} — using an isolated in-memory demo store`,
+      fallbackReason: GUEST_FALLBACK_REASON,
+      database: "in-memory",
+    };
+  }
   const env = getEnv();
   const started = Date.now();
   let collections: DeskCollections;
@@ -416,6 +437,12 @@ export async function getStorageMode(): Promise<StorageMode> {
  * If a previous live connection attempt failed, the reset retries Atlas first.
  */
 export async function resetCollectionsForDemo(): Promise<void> {
+  if (isGuestAccess()) {
+    const guest = guestCollections();
+    await Promise.all(DEMO_RESET_COLLECTIONS.map((name) => guest[name].deleteMany({})));
+    await ensureDefaultChannels(guest);
+    return;
+  }
   const s = state();
   if (s.initPromise) await s.initPromise.catch(() => undefined);
   if (s.collections?.mode === "memory_fallback" && s.fallbackFromConnectFailure && getEnv().hasMongoDb) {
@@ -432,4 +459,5 @@ export async function closeDbForTests(): Promise<void> {
   const s = state();
   if (s.client) await s.client.close().catch(() => undefined);
   globalForDesk.__deskDbState = undefined;
+  globalForDesk.__deskGuestCollections = undefined;
 }

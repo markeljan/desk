@@ -3,8 +3,6 @@
 import {
   Activity,
   AlertTriangle,
-  Play,
-  RotateCcw,
   ScrollText,
   ShieldAlert,
   ShieldCheck,
@@ -200,17 +198,12 @@ export function TopStatusBar({
   loaded,
   lastSyncAt,
   forceFallback,
-  onToggleFallback,
-  onReset,
-  onRunDemo,
   onOpenAudit,
   demoRun,
   busy,
   eventCount,
   verification,
 }: TopStatusBarProps) {
-  const demoBusy = busy.demo === true;
-  const resetBusy = busy.reset === true;
   const degraded = Array.isArray(degradedEndpoints) ? degradedEndpoints : [];
   const safeEventCount = Number.isFinite(eventCount) ? Math.max(0, eventCount) : 0;
 
@@ -221,7 +214,7 @@ export function TopStatusBar({
 
   return (
     <header className="relative z-30 shrink-0 border-b border-zinc-800/80 bg-[#0d1117]">
-      {/* Row 1 — brand · demo tracker · controls */}
+      {/* Row 1 — brand · demo tracker · audit (demo & reset controls live in the ⚙ settings menu) */}
       <div className="flex h-11 items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 shrink-0 items-center gap-2.5">
           <BrandMark />
@@ -237,71 +230,6 @@ export function TopStatusBar({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Tooltip
-            align="end"
-            content="Passes forceFallback on interactive actions so every adapter uses its deterministic fallback path"
-          >
-            <button
-              type="button"
-              role="switch"
-              aria-checked={forceFallback}
-              aria-label="Safe Fallback"
-              onClick={() => onToggleFallback(!forceFallback)}
-              className={cn(
-                "inline-flex h-7 shrink-0 select-none items-center gap-2 whitespace-nowrap rounded border px-2 text-[12px] font-semibold leading-none transition-colors duration-150",
-                forceFallback
-                  ? "border-amber-500/45 bg-amber-500/10 text-amber-200 hover:border-amber-400/70"
-                  : "border-zinc-700/80 bg-[#151b23] text-zinc-300 hover:border-zinc-600 hover:text-zinc-100"
-              )}
-            >
-              <ShieldHalf aria-hidden className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-              <span>Safe Fallback</span>
-              <span
-                aria-hidden
-                className={cn(
-                  "relative inline-flex h-3.5 w-6 shrink-0 rounded-full transition-colors duration-150",
-                  forceFallback ? "bg-amber-500" : "bg-zinc-700"
-                )}
-              >
-                <span
-                  className={cn(
-                    "absolute left-0 top-0.5 h-2.5 w-2.5 rounded-full bg-white shadow transition-transform duration-150",
-                    forceFallback ? "translate-x-3" : "translate-x-0.5"
-                  )}
-                />
-              </span>
-              <span className={cn("desk-num w-[22px] text-left text-[10px]", forceFallback ? "text-amber-300" : "text-zinc-500")}>
-                {forceFallback ? "ON" : "OFF"}
-              </span>
-            </button>
-          </Tooltip>
-
-          <Button
-            variant="cyan"
-            size="sm"
-            icon={Play}
-            loading={demoBusy}
-            disabled={resetBusy}
-            onClick={onRunDemo}
-            title="Reset → sync connectors → Cognee recall → alpha signal → agent deliberation, stopping at the Human PM gate"
-          >
-            <span className="hidden xl:inline">Run Full Demo Flow</span>
-            <span className="xl:hidden">Run Demo</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            icon={RotateCcw}
-            loading={resetBusy}
-            disabled={demoBusy}
-            onClick={onReset}
-            title="POST /api/board/reset — clears demo state and refreshes every pane"
-          >
-            <span className="hidden xl:inline">Demo Replay · Seed Reset</span>
-            <span className="xl:hidden">Seed Reset</span>
-          </Button>
-
           <Tooltip
             align="end"
             content={

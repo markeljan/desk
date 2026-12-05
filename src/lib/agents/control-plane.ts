@@ -14,6 +14,8 @@ import type {
   TradeTicketDocument,
   TransitionTicketRequestSchema,
 } from "@/lib/contracts";
+import { INTERNAL_LIVE_HEADER, isGuestAccess } from "@/lib/auth/access";
+import { internalLiveToken } from "@/lib/auth/session";
 import { getEnv } from "@/lib/env";
 
 type ProposeTicketRequest = z.output<typeof ProposeTicketRequestSchema>;
@@ -50,9 +52,13 @@ export function controlPlaneOrigin(requestUrl: string): string {
 }
 
 export async function controlPlanePost(origin: string, path: string, body: unknown): Promise<Response> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  // Loopback writes keep the caller's live access; guests stay in safe fallback mode.
+  const liveToken = isGuestAccess() ? null : internalLiveToken();
+  if (liveToken) headers[INTERNAL_LIVE_HEADER] = liveToken;
   return fetch(`${origin}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(getEnv().adapterTimeoutMs),
     redirect: "error",
@@ -71,8 +77,11 @@ async function remoteWrite<T>(origin: string | undefined, path: string, body: un
     if (cause?.code && ["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"].includes(cause.code)) return undefined;
     throw new DeliberationError(502, `Desk write failed at ${path}.`);
   }
-  if (response.status === 404 && !response.headers.get("Content-Type")?.includes("application/json")) {
-    return undefined; // Next.js route absent in the isolated lane.
+  if (
+    (response.status === 404 || response.status === 401) &&
+    !response.headers.get("Content-Type")?.includes("application/json")
+  ) {
+    return undefined; // Next.js route absent in isolated lane, or Vercel deployment protection wall on self-fetch.
   }
   if (!response.ok) throw new DeliberationError(502, `Desk rejected write at ${path} (${response.status}).`);
   return response.json() as Promise<T>;

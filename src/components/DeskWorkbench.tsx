@@ -7,12 +7,23 @@ import { PaneErrorBoundary } from "@/components/desk/ErrorBoundary";
 import { ToastViewport } from "@/components/desk/toast";
 import { useDeskController } from "@/components/desk/useDeskController";
 import { TopStatusBar } from "@/components/TopStatusBar";
+import { useEffect, useRef } from "react";
+
+/** Desk-mode demo controls, surfaced in the workspace ⚙ settings menu instead of the status bar. */
+export interface DeskDemoControls {
+  forceFallback: boolean;
+  demoBusy: boolean;
+  resetBusy: boolean;
+  setForceFallback: (next: boolean) => void;
+  runFullDemo: () => void;
+  resetDemo: () => void;
+}
 
 /**
  * Desk workbench — the single client container for the institutional split-pane UI.
  *
  *   ┌──────────────────────────── TopStatusBar ────────────────────────────┐
- *   │ brand · demo flow · safe fallback · seed reset · audit log           │
+ *   │ brand · demo flow tracker · audit log (controls → ⚙ settings menu)   │
  *   │ MongoDB Atlas · Cognee Graph · Coder Boundary · Claude · You · Broker │
  *   ├──────────────────────────┬───────────────────────────────────────────┤
  *   │ DataPipelinePane (left)  │ DeliberationBoardPane (right)             │
@@ -24,9 +35,26 @@ import { TopStatusBar } from "@/components/TopStatusBar";
  * render is a deterministic empty shell (data arrives after mount), so there is
  * nothing for hydration to disagree about.
  */
-export function DeskWorkbench() {
+export function DeskWorkbench({ onControls }: { onControls?: (controls: DeskDemoControls | null) => void } = {}) {
   const desk = useDeskController();
   const { data } = desk;
+  const latest = useRef(desk);
+  latest.current = desk;
+  const demoBusy = desk.busy.demo === true;
+  const resetBusy = desk.busy.reset === true;
+
+  useEffect(() => {
+    onControls?.({
+      forceFallback: desk.forceFallback,
+      demoBusy,
+      resetBusy,
+      setForceFallback: (next) => latest.current.setForceFallback(next),
+      runFullDemo: () => void latest.current.runFullDemo(),
+      resetDemo: () => void latest.current.resetDemo(),
+    });
+  }, [onControls, desk.forceFallback, demoBusy, resetBusy]);
+
+  useEffect(() => () => onControls?.(null), [onControls]);
   const boardFailure = data.errors.board ?? data.errors.tickets ?? null;
   const boardError = boardFailure ? `Board API unreachable — retrying. ${boardFailure}` : null;
 
@@ -41,13 +69,6 @@ export function DeskWorkbench() {
           loaded={data.loaded}
           lastSyncAt={desk.lastSyncAt}
           forceFallback={desk.forceFallback}
-          onToggleFallback={desk.setForceFallback}
-          onReset={() => {
-            void desk.resetDemo();
-          }}
-          onRunDemo={() => {
-            void desk.runFullDemo();
-          }}
           onOpenAudit={() => desk.openAudit()}
           demoRun={desk.demoRun}
           busy={desk.busy}

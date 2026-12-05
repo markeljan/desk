@@ -1,10 +1,11 @@
 import { authenticatedWorkspace } from "@/lib/agents/coder-verify";
 import { controlPlaneOrigin, DeliberationError } from "@/lib/agents/control-plane";
 import { deliberate, DeliberateRequestSchema } from "@/lib/agents/deliberate";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const parsed = DeliberateRequestSchema.safeParse(await request.json().catch(() => undefined));
   if (!parsed.success) return Response.json({ error: "Invalid deliberation request." }, { status: 400 });
   const mcpWorkspace = authenticatedWorkspace(request.headers);
@@ -12,7 +13,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Desk MCP authentication failed." }, { status: 401 });
   }
   try {
-    return Response.json(await deliberate(parsed.data, { origin: controlPlaneOrigin(request.url), mcpWorkspace }));
+    const origin = process.env.VERCEL === "1" ? undefined : controlPlaneOrigin(request.url);
+    return Response.json(await deliberate(parsed.data, { origin, mcpWorkspace }));
   } catch (error) {
     if (error instanceof DeliberationError) {
       return Response.json({ error: error.message }, { status: error.status });
@@ -20,3 +22,5 @@ export async function POST(request: Request) {
     return Response.json({ error: "Desk deliberation failed." }, { status: 500 });
   }
 }
+
+export const POST = withDeskAccess(handlePOST);

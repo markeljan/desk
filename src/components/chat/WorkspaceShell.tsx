@@ -1,14 +1,15 @@
 "use client";
 
-import { Loader2, RotateCcw, ScrollText, ShieldCheck } from "lucide-react";
+import { ScrollText, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { HealthResponse, SponsorStatusState } from "@/lib/contracts";
 import { AuditDrawer } from "@/components/AuditDrawer";
-import { DeskWorkbench } from "@/components/DeskWorkbench";
+import { DeskWorkbench, type DeskDemoControls } from "@/components/DeskWorkbench";
 import { capLabel } from "./autonomyApi";
 import { cx } from "./primitives";
+import { SettingsMenu } from "./SettingsMenu";
 import { SlackWorkspace } from "./SlackWorkspace";
 import { useWorkspace, type Workspace } from "./useWorkspace";
 
@@ -227,34 +228,6 @@ function SafeLimitsPill({ ws }: { ws: Workspace }) {
   );
 }
 
-function ResetButton({ ws }: { ws: Workspace }) {
-  const [confirming, setConfirming] = useState(false);
-  useEffect(() => {
-    if (!confirming) return;
-    const t = setTimeout(() => setConfirming(false), 4000);
-    return () => clearTimeout(t);
-  }, [confirming]);
-  return (
-    <button
-      type="button"
-      disabled={ws.resetting}
-      onClick={() => {
-        if (!confirming) return setConfirming(true);
-        setConfirming(false);
-        void ws.reset();
-      }}
-      title="Clear the board, tickets and ledger back to the demo seed"
-      className={cx(
-        "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50 disabled:opacity-60",
-        confirming ? "bg-rose-400/10 text-rose-200 ring-1 ring-rose-400/25" : "text-slate-400 hover:bg-white/[0.04] hover:text-slate-200"
-      )}
-    >
-      {ws.resetting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
-      <span className="hidden sm:inline">{ws.resetting ? "Resetting…" : confirming ? "Click to confirm" : "Reset"}</span>
-    </button>
-  );
-}
-
 export function WorkspaceShell() {
   const params = useSearchParams();
   const router = useRouter();
@@ -263,6 +236,7 @@ export function WorkspaceShell() {
   // Desk Mode mounts on first visit and then stays mounted, so toggling is instant and lossless.
   const [deskMounted, setDeskMounted] = useState(mode === "desk");
   const [audit, setAudit] = useState<{ open: boolean; ticketId: string | null }>({ open: false, ticketId: null });
+  const [deskControls, setDeskControls] = useState<DeskDemoControls | null>(null);
 
   const ws = useWorkspace(mode === "chat");
 
@@ -357,7 +331,7 @@ export function WorkspaceShell() {
               </span>
             )}
           </button>
-          <ResetButton ws={ws} />
+          <SettingsMenu ws={ws} mode={mode} desk={deskControls} onBeforeScenario={() => mode !== "chat" && setMode("chat")} />
         </div>
       </header>
 
@@ -373,7 +347,7 @@ export function WorkspaceShell() {
             mode === "desk" ? "block" : "hidden"
           )}
         >
-          <DeskWorkbench />
+          <DeskWorkbench onControls={setDeskControls} />
         </div>
       )}
 

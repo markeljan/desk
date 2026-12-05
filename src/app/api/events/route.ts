@@ -1,12 +1,13 @@
 import type { EventsGetResponse } from "@/lib/contracts";
 import { errorResponse, json } from "@/lib/ledger/http";
 import { listFinancialEvents } from "@/lib/ledger/service";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/events[?ticketId=tkt_...][&verify=true] -> EventsGetResponse (+ SHA-256 chain verification) */
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
     const ticketId = params.get("ticketId")?.trim() || undefined;
@@ -18,3 +19,5 @@ export async function GET(request: Request) {
     return errorResponse(error);
   }
 }
+
+export const GET = withDeskAccess(handleGET);

@@ -179,9 +179,6 @@ export interface TopStatusBarProps {
   loaded: boolean;
   lastSyncAt: string | null;
   forceFallback: boolean;
-  onToggleFallback: (next: boolean) => void;
-  onReset: () => void;
-  onRunDemo: () => void;
   onOpenAudit: () => void;
   demoRun: DemoRunState;
   busy: BusyMap;

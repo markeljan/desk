@@ -1,4 +1,5 @@
 import type { ActorIdentity, AutonomyEvaluation, AutonomyMandate, OrderSpec, PolicyCheck } from "@/lib/contracts";
+import { isGuestAccess } from "@/lib/auth/access";
 import { getEnv } from "@/lib/env";
 
 export const AUTONOMOUS_PM_MANDATE_ACTOR: ActorIdentity = {
@@ -9,7 +10,20 @@ export const AUTONOMOUS_PM_MANDATE_ACTOR: ActorIdentity = {
 };
 
 type MandatePatch = Partial<Pick<AutonomyMandate, "enabled" | "maxAutoNotionalUsd" | "minConfidence" | "maxStopLossPct">>;
-const state = globalThis as typeof globalThis & { __deskAutonomyMandate?: AutonomyMandate };
+const globalState = globalThis as typeof globalThis & {
+  __deskAutonomyMandate?: AutonomyMandate;
+  __deskGuestAutonomyMandate?: AutonomyMandate;
+};
+/** Guests edit their own mandate copy so they can never loosen the live desk's limits. */
+const state = {
+  get __deskAutonomyMandate(): AutonomyMandate | undefined {
+    return isGuestAccess() ? globalState.__deskGuestAutonomyMandate : globalState.__deskAutonomyMandate;
+  },
+  set __deskAutonomyMandate(value: AutonomyMandate | undefined) {
+    if (isGuestAccess()) globalState.__deskGuestAutonomyMandate = value;
+    else globalState.__deskAutonomyMandate = value;
+  },
+};
 
 export function resetAutonomyMandate(): AutonomyMandate {
   state.__deskAutonomyMandate = {

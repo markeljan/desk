@@ -1,10 +1,11 @@
 import { ingestSeedConnector } from "@/lib/connectors/seed-connectors";
 import { ingestYouWire } from "@/lib/connectors/you-wire";
 import { ConnectorRequestSchema, readJson, routeError } from "@/lib/pipeline/http";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const input = ConnectorRequestSchema.parse(await readJson(request));
     const { connector } = input;
@@ -14,3 +15,5 @@ export async function POST(request: Request) {
     return routeError(error, "The connector could not ingest a data drop.");
   }
 }
+
+export const POST = withDeskAccess(handlePOST);

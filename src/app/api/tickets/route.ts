@@ -7,12 +7,13 @@ import {
 import { LedgerValidationError } from "@/lib/ledger/errors";
 import { errorResponse, json, readJsonBody } from "@/lib/ledger/http";
 import { listTradeTickets, proposeTradeTicket } from "@/lib/ledger/service";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** GET /api/tickets[?status=DELIBERATED&ticker=NVDA] -> TicketsGetResponse (updatedAt desc) */
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
     const statusParam = params.get("status");
@@ -30,7 +31,7 @@ export async function GET(request: Request) {
 }
 
 /** POST /api/tickets (ProposeTicketRequestSchema) -> 201 TicketActionResponse */
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const parsed = ProposeTicketRequestSchema.safeParse(await readJsonBody(request));
     if (!parsed.success) {
@@ -42,3 +43,6 @@ export async function POST(request: Request) {
     return errorResponse(error);
   }
 }
+
+export const GET = withDeskAccess(handleGET);
+export const POST = withDeskAccess(handlePOST);

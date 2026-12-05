@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ArrowRight, Check, Hash, Loader2, Play, Plus, ShieldAlert, ShieldCheck, X, Zap } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Hash, Loader2, Plus, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BoardChannelSlug, BoardMessageDocument, TradeTicketDocument } from "@/lib/contracts";
@@ -123,6 +123,13 @@ export function SlackWorkspace({ ws, onOpenAudit, onSwitchToDesk }: Props) {
     setThreadId(null);
   };
 
+  // Demo scenarios launch from the ⚙ settings menu; follow them into #desk-equities.
+  useEffect(() => {
+    if (!ws.review.running) return;
+    setChannel("desk-equities");
+    setThreadId(null);
+  }, [ws.review.running]);
+
   /* ── render ── */
 
   const shownTickets = new Set<string>();
@@ -203,53 +210,6 @@ export function SlackWorkspace({ ws, onOpenAudit, onSwitchToDesk }: Props) {
           </div>
         </div>
 
-        <div className="space-y-1.5 border-t border-white/[0.05] p-3">
-          <button
-            type="button"
-            onClick={() => {
-              switchChannel("desk-equities");
-              void ws.runAutonomousTrade();
-            }}
-            disabled={ws.review.running || !ws.mandate.enabled}
-            title={
-              ws.mandate.enabled
-                ? `Agents buy 500 NVDA on their own if it fits your ${cap} pre-authorized mandate`
-                : "Autonomous execution is paused in Safe Limits"
-            }
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-emerald-500 px-3 text-[13.5px] font-semibold text-emerald-950 shadow-[0_2px_10px_-3px_rgba(16,185,129,0.5)] transition-colors hover:bg-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b0e14] disabled:cursor-not-allowed disabled:bg-emerald-500/30 disabled:text-emerald-100/60 disabled:shadow-none"
-          >
-            {ws.review.running && ws.review.kind === "autonomous" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Zap className="h-3.5 w-3.5" strokeWidth={2.4} />
-            )}
-            <span className="truncate">
-              {ws.review.running && ws.review.kind === "autonomous" ? "Agents trading…" : `Auto-Trade (≤ ${cap})`}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              switchChannel("desk-equities");
-              void ws.runReview();
-            }}
-            disabled={ws.review.running}
-            title="Full NVDA deliberation: the $231,200 block exceeds the safe limit and escalates to you"
-            className="flex h-9 w-full items-center justify-center gap-2 rounded-lg px-3 text-[13px] font-medium text-slate-300 ring-1 ring-white/[0.08] transition-colors hover:bg-white/[0.04] hover:text-slate-100 focus-visible:outline-none focus-visible:ring-cyan-300/50 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {ws.review.running && ws.review.kind === "escalated" ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-300" />
-            ) : (
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-300/80" />
-            )}
-            <span className="truncate">
-              {ws.review.running && ws.review.kind === "escalated" ? "Agents deliberating…" : "Escalated Block ($231k)"}
-            </span>
-          </button>
-          {!ws.mandate.enabled && (
-            <p className="px-1 pt-0.5 text-center text-[11.5px] text-amber-200/70">Autonomy paused in Safe Limits</p>
-          )}
-        </div>
       </nav>
 
       {/* Main + thread */}
@@ -325,32 +285,10 @@ export function SlackWorkspace({ ws, onOpenAudit, onSwitchToDesk }: Props) {
                   </h2>
                   <p className="mt-2 text-[14px] leading-relaxed text-slate-400">
                     {channel === "desk-equities"
-                      ? `Connect your firm's sources, or let the analyst and risk agents review today's NVDA catalyst. Trades within your ${cap} safe limit fill on their own; anything larger waits here for your approval.`
+                      ? `Connect your firm's sources, or run a demo scenario from the ⚙ settings menu in the top bar. Trades within your ${cap} safe limit fill on their own; anything larger waits here for your approval.`
                       : "Activity lands here once the desk agents start working. Start with an NVDA review in #desk-equities."}
                   </p>
                   <div className="mt-5 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        switchChannel("desk-equities");
-                        void ws.runReview();
-                      }}
-                      className="inline-flex h-10 items-center gap-2 rounded-lg bg-cyan-400 px-4 text-[13.5px] font-semibold text-cyan-950 transition-colors hover:bg-cyan-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200 focus-visible:ring-offset-2 focus-visible:ring-offset-[#151b26]"
-                    >
-                      <Play className="h-3.5 w-3.5" /> Run NVDA Analyst Review
-                    </button>
-                    {ws.mandate.enabled && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          switchChannel("desk-equities");
-                          void ws.runAutonomousTrade();
-                        }}
-                        className="inline-flex h-10 items-center gap-2 rounded-lg px-4 text-[13.5px] font-medium text-emerald-200 ring-1 ring-emerald-400/25 transition-colors hover:bg-emerald-400/[0.07] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/60"
-                      >
-                        <Zap className="h-3.5 w-3.5" /> Auto-Execute ≤ {cap}
-                      </button>
-                    )}
                     <Link
                       href="/onboarding"
                       className="inline-flex h-10 items-center gap-1.5 rounded-lg px-4 text-[13.5px] font-medium text-slate-200 ring-1 ring-white/[0.1] transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50"

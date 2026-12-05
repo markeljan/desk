@@ -3,10 +3,11 @@ import { authenticatedWorkspace, mcpWorkspaceProof, withWorkspace } from "@/lib/
 import { controlPlaneOrigin, controlPlanePost } from "@/lib/agents/control-plane";
 import { deskToolRequest, type DeskToolName } from "@/lib/agents/mcp-contract";
 import { getEnv } from "@/lib/env";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 
-export async function POST(request: Request, { params }: { params: Promise<{ operation: string[] }> }) {
+async function handlePOST(request: Request, { params }: { params: Promise<{ operation: string[] }> }) {
   const workspace = authenticatedWorkspace(request.headers);
   if (!workspace) return Response.json({ error: "Desk MCP authentication failed." }, { status: 401 });
 
@@ -48,3 +49,5 @@ export async function POST(request: Request, { params }: { params: Promise<{ ope
     return Response.json({ error: "Desk control plane unavailable." }, { status: 502 });
   }
 }
+
+export const POST = withDeskAccess(handlePOST);

@@ -3,6 +3,7 @@ import { getEnv } from "@/lib/env";
 import { ForbiddenActorError, LedgerValidationError } from "@/lib/ledger/errors";
 import { errorResponse, json, readJsonBody } from "@/lib/ledger/http";
 import { transitionTradeTicket } from "@/lib/ledger/service";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
  *  404 { error, code: "TICKET_NOT_FOUND" }
  *  409 { error, code: "INVALID_TRANSITION" | "CONCURRENT_TRANSITION" | "LEDGER_INTEGRITY_VIOLATION" }
  */
-export async function POST(request: Request, context: { params: Promise<{ ticketId: string }> }) {
+async function handlePOST(request: Request, context: { params: Promise<{ ticketId: string }> }) {
   try {
     const { ticketId } = await context.params;
     if (!ticketId) throw new LedgerValidationError("ticketId path parameter is required");
@@ -58,3 +59,5 @@ export async function POST(request: Request, context: { params: Promise<{ ticket
     return errorResponse(error);
   }
 }
+
+export const POST = withDeskAccess(handlePOST);

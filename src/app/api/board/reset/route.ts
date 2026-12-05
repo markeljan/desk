@@ -1,11 +1,12 @@
 import { getStorageMode, resetCollectionsForDemo } from "@/lib/db/mongo";
 import { errorResponse, json } from "@/lib/ledger/http";
+import { withDeskAccess } from "@/lib/auth/access";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** POST /api/board/reset -> { ok: true, storageMode } (clears demo state, re-seeds channels) */
-export async function POST() {
+async function handlePOST() {
   try {
     await resetCollectionsForDemo();
     return json({ ok: true as const, storageMode: await getStorageMode() });
@@ -13,3 +14,5 @@ export async function POST() {
     return errorResponse(error);
   }
 }
+
+export const POST = withDeskAccess(handlePOST);
