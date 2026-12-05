@@ -13,8 +13,11 @@ next-env.d.ts
 .env.*
 !.env.example
 
-# Orchestration Specs & Temporary Logs
+# Orchestration Specs, Local Skills & Temporary Logs
 .orca-specs/
+.agents/
+.claude/
+skills-lock.json
 *.log
 npm-debug.log*
 pnpm-debug.log*

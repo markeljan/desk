@@ -7,7 +7,7 @@ import type {
 } from "./board";
 import type { BrokerageAdapterName, ExecutionReceipt } from "./brokerage";
 import type { StorageMode } from "./db";
-import type { FinancialEventDocument, TradeTicketDocument } from "./financial-event";
+import type { FinancialEventDocument, PolicyCheck, TradeTicketDocument } from "./financial-event";
 import type { SanitizedDropDocument, SourceConnectorType } from "./ingest";
 import type { AlphaSignalDocument } from "./signal";
 
@@ -148,6 +148,66 @@ export interface DeliberateResponse {
   messages: BoardMessageDocument[];
   ticket: TradeTicketDocument;
   events: FinancialEventDocument[];
+  llmMode: "claude_live" | "deterministic_fallback";
+  memoryMode: "cognee_live" | "local_graph_fallback";
+  coderVerificationMode: "coder_api" | "coder_mcp" | "simulated_boundary";
+}
+
+export interface AgentChatRequest {
+  channelSlug: BoardChannelSlug;
+  parentId?: string | null;
+  message: string;
+  humanMessageId?: string;
+  targetAgent?: "auto" | "analyst" | "risk_officer";
+  forceFallback?: boolean;
+}
+
+export interface AutonomyMandate {
+  enabled: boolean;
+  maxAutoNotionalUsd: number;
+  minConfidence: number;
+  maxStopLossPct: number;
+  allowedOrderTypes: Array<"LIMIT" | "MARKET">;
+  requireRiskClear: boolean;
+  preAuthorizedBy: string;
+  updatedAt: string;
+}
+
+export interface AutonomyEvaluation {
+  eligible: boolean;
+  decision: "autonomous_executed" | "escalated_to_human";
+  reason: string;
+  checks: PolicyCheck[];
+  mandate: AutonomyMandate;
+}
+
+export interface AutonomousTradeRequest {
+  ticker?: string;
+  side?: "BUY" | "SELL";
+  quantity?: number;
+  scenario?: "within_safe_limit" | "exceeds_safe_limit";
+  channelSlug?: BoardChannelSlug;
+  parentId?: string | null;
+  rationale?: string;
+  forceFallback?: boolean;
+}
+
+export interface AutonomousTradeResponse {
+  signal: AlphaSignalDocument;
+  messages: BoardMessageDocument[];
+  ticket: TradeTicketDocument;
+  events: FinancialEventDocument[];
+  receipt?: ExecutionReceipt;
+  autonomy: AutonomyEvaluation;
+  llmMode: "claude_live" | "deterministic_fallback";
+  memoryMode: "cognee_live" | "local_graph_fallback";
+  coderVerificationMode: "coder_api" | "coder_mcp" | "simulated_boundary";
+}
+
+export interface AgentChatResponse {
+  reply: BoardMessageDocument;
+  ticket?: TradeTicketDocument;
+  autonomy?: AutonomyEvaluation;
   llmMode: "claude_live" | "deterministic_fallback";
   memoryMode: "cognee_live" | "local_graph_fallback";
   coderVerificationMode: "coder_api" | "coder_mcp" | "simulated_boundary";
