@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "desk-control-plane": {
+      "type": "stdio",
+      "command": "./node_modules/.bin/tsx",
+      "args": ["mcp/desk-mcp/index.ts"],
+      "env": {
+        "DESK_API_URL": "${DESK_API_URL}",
+        "DESK_MCP_SHARED_SECRET": "${DESK_MCP_SHARED_SECRET}",
+        "CODER_WORKSPACE_NAME": "${CODER_WORKSPACE_NAME}"
+      }
+    }
+  }
+}
