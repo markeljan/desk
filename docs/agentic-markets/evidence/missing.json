@@ -1,0 +1,16 @@
+{
+  "payload": {
+    "schema": "desk-paper-receipt-v1",
+    "policy": "desk-paper-price-v2",
+    "evaluatedAt": "2026-12-06T02:33:43.388Z",
+    "mode": "missing-data-rehearsal",
+    "proposedUsdcPerWeth": "1359.59",
+    "evidence": null,
+    "decision": {
+      "kind": "blocked",
+      "code": "MISSING_EVIDENCE",
+      "message": "No pool evidence. Paper review is blocked."
+    }
+  },
+  "sha256": "71d30696217a04a1447eebf87618ad7109c2c97d3ddc9521dcede67a28796cb3"
+}

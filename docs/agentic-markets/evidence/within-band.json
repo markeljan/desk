@@ -1,0 +1,34 @@
+{
+  "payload": {
+    "schema": "desk-paper-receipt-v1",
+    "policy": "desk-paper-price-v2",
+    "evaluatedAt": "2026-12-06T02:33:43.388Z",
+    "mode": "historical-replay",
+    "proposedUsdcPerWeth": "1359.59",
+    "evidence": {
+      "source": "Uniswap v3",
+      "chainId": 8453,
+      "pair": "WETH/USDC",
+      "feeBps": 5,
+      "pool": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+      "blockHash": "0xa53f90dc7d4493b20206e2b3a95ec772081b5d4be859c2771cc5e8f58678bd3f",
+      "blockNumber": "66670249",
+      "blockTimestamp": "2026-12-06T02:33:45.000Z",
+      "spotUsdcPerWeth": "1362.20",
+      "activeLiquidity": "166462142844835873",
+      "twap": {
+        "windowSeconds": 1800,
+        "meanTick": -204171,
+        "usdcPerWeth": "1359.59"
+      }
+    },
+    "decision": {
+      "kind": "review",
+      "code": "WITHIN_BAND",
+      "message": "Inside the 1% band. Eligible for human paper review only.",
+      "deviationBps": 0,
+      "marketDeviationBps": 20
+    }
+  },
+  "sha256": "a6cd7b386ea31d082705d89840437432256f0c495a880847f6606b62c5b5f633"
+}
