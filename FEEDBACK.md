@@ -1,0 +1,3 @@
+# Uniswap developer feedback (draft)
+
+Using the official Base deployment table gave Desk a canonical v3 factory and avoided hardcoding a pool address. The pool-data guide made `slot0()` and `liquidity()` straightforward to identify. A one-screen example that pins `getPool`, `slot0`, and `liquidity` to a shared block and shows token-order and decimal handling would be helpful for evidence-heavy apps. The integration uses the direct v3 contract read path, not the Trading API; this draft makes no claim about API credentials or quotas. See `src/lib/agentic-markets/uniswap.ts` and `docs/agentic-markets/README.md`.

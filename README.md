@@ -5,6 +5,12 @@
 
 ---
 
+## ETHGlobal Agentic Markets extension
+
+Desk's December 5 Agentic Finance Hack baseline is commit [`4874b8e`](https://github.com/markeljan/desk/commit/4874b8eec0cd05f63869b514bf904a038ef48a3a). This separate branch adds a paper-only market evidence page: [Uniswap v3 on Base](src/lib/agentic-markets/uniswap.ts) supplies a block-pinned reference, and [the policy](src/lib/agentic-markets/policy.ts) can escalate a hypothetical price without creating an order. [ENS resolution](src/app/api/agentic-markets/identity/route.ts) is advisory, not an authentication gate. The original event entry is disclosed; Continuity eligibility and licensing are not established by publishing the branch. This extension was implemented and tested with AI assistance.
+
+See [setup and source contracts](docs/agentic-markets/README.md), the [recording script](docs/agentic-markets/DEMO.md), and [draft Uniswap feedback](FEEDBACK.md).
+
 ## Why Desk?
 
 Traditional trading firms run on fragmented legacy artifacts—EMS/FIX execution blotters, Markdown/PDF risk mandates, and noisy market wires—while typical AI trading prototypes either wrap a chat box around an LLM or hand unguarded scripts direct brokerage keys.
