@@ -7,9 +7,9 @@
 
 ## ETHGlobal Agentic Markets extension
 
-Desk's December 5 Agentic Finance Hack baseline is commit [`4874b8e`](https://github.com/markeljan/desk/commit/4874b8eec0cd05f63869b514bf904a038ef48a3a). This separate branch adds a paper-only market evidence page: [Uniswap v3 on Base](src/lib/agentic-markets/uniswap.ts) supplies a block-pinned reference, and [the policy](src/lib/agentic-markets/policy.ts) can escalate a hypothetical price without creating an order. [ENS resolution](src/app/api/agentic-markets/identity/route.ts) is advisory, not an authentication gate. The original event entry is disclosed; Continuity eligibility and licensing are not established by publishing the branch. This extension was implemented and tested with AI assistance.
+Desk's December 5 Agentic Finance Hack baseline is commit [`4874b8e`](https://github.com/markeljan/desk/commit/4874b8eec0cd05f63869b514bf904a038ef48a3a). This separate branch adds a paper-only market evidence page: [Uniswap v3 on Base](src/lib/agentic-markets/uniswap.ts) supplies canonical-block spot and 30-minute time-weighted evidence, and [the policy](src/lib/agentic-markets/policy.ts) can escalate a hypothetical price without creating an order. Decisions can be downloaded and independently replayed. [ENS resolution](src/app/api/agentic-markets/identity/route.ts) is advisory, not an authentication gate. The original event entry is disclosed; Continuity eligibility and licensing are not established by publishing the branch. This extension was implemented and tested with AI assistance.
 
-See [setup and source contracts](docs/agentic-markets/README.md), the [recording script](docs/agentic-markets/DEMO.md), and [draft Uniswap feedback](FEEDBACK.md).
+See [setup and source contracts](docs/agentic-markets/README.md), the [recording script](docs/agentic-markets/DEMO.md), [submission packet](docs/agentic-markets/SUBMISSION.md), and [draft Uniswap feedback](FEEDBACK.md).
 
 ## Why Desk?
 

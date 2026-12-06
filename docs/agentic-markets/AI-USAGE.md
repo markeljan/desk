@@ -1,0 +1,6 @@
+# AI use and contribution boundaries
+
+- The original Desk application and Finance Hack project are the historical baseline, built by Markeljan Sokoli and Siddarth Rudraraju. This branch does not assign individual authorship of baseline files.
+- Mark asked for a separate Agentic Markets branch and then asked the assistant to research recent winners and implement the missing pieces. The assistant and its research agents reviewed official project showcases and current partner rules. They did not enter the contest or contact anyone.
+- The assistant implemented the new Uniswap reads and policy (`src/lib/agentic-markets/uniswap.ts`, `twap.ts`, `policy.ts` and `src/app/api/agentic-markets/route.ts`), ENS reference lookup (`identity.ts` and its route), paper receipt and CLI replay (`receipt.ts`, `scripts/agentic-markets/verify.ts`), the demo UI and link, the test cases, recorded public-chain examples, and documentation. It performed the local build, tests and public-chain verification. This was AI-assisted implementation; do not characterize it as independently human-written.
+- Before submitting, add actual human changes, decisions and validation after teammates review the branch. No claim is made that human contribution or Continuity eligibility for this extension has already been established.
